@@ -5,6 +5,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { formatDate, prettyCategory } from "@/lib/format";
 import { ContentBlocks } from "@/components/content-blocks";
+import { ArticleBody } from "@/components/article-body";
 
 export async function generateStaticParams() {
   const slugs = await getArticleSlugs();
@@ -79,7 +80,9 @@ async function ArticleView({ params }: Props) {
       <div className="relative my-8 aspect-video overflow-hidden rounded-xl">
         <Image src={article.image} alt={article.title} fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
       </div>
-      <ContentBlocks blocks={article.content} />
+      <Suspense fallback={<div className="h-40 animate-pulse rounded bg-gray-100" />}>
+        <ArticleBody article={article} />
+    </Suspense>
     </article>
   );
 }
