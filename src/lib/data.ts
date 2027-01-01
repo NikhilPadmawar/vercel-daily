@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { apiFetch } from "./api";
+import { ApiError, apiFetch } from "./api";
 import type { Article, BreakingNews, Category } from "./types";
 
 export async function getFeaturedArticles() {
@@ -14,8 +14,19 @@ export async function getArticle(slug: string) {
   "use cache";
   cacheLife("hours");
   cacheTag("articles", `article-${slug}`);
-  const { data } = await apiFetch<Article>(`/articles/${slug}`);
-  return data;
+  try {
+    const { data } = await apiFetch<Article>(`/articles/${slug}`);
+    return data;
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return null;
+    throw e;
+  }
+}
+
+export async function getArticleSlugs() {
+  "use cache";
+  const { data } = await apiFetch<Article[]>("/articles?limit=100");
+  return data.map((a) => a.slug);
 }
 
 export async function getCategories() {
