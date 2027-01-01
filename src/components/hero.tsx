@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getFeaturedArticles } from "@/lib/data";
+import { Suspense } from "react";
+import { SubscribeCta } from "./subscribe-cta";
 
 export async function Hero() {
   const [lead] = await getFeaturedArticles();
@@ -13,6 +15,7 @@ export async function Hero() {
         <p className="mt-4 text-lg text-gray-600">
           Product updates, engineering deep dives and community stories from Vercel.
         </p>
+        <Suspense fallback={null}><SubscribeCta /></Suspense>
       </div>
       <Link href={`/articles/${lead.slug}`} className="relative block aspect-video overflow-hidden rounded-xl">
         <Image src={lead.image} alt={lead.title} fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
