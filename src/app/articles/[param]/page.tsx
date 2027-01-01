@@ -1,9 +1,35 @@
+import type { Metadata } from "next";
+import { getArticle, getArticleSlugs } from "@/lib/data";
 import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getArticle } from "@/lib/data";
 import { formatDate, prettyCategory } from "@/lib/format";
 import { ContentBlocks } from "@/components/content-blocks";
+
+export async function generateStaticParams() {
+  const slugs = await getArticleSlugs();
+  return slugs.map((param) => ({ param }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { param } = await params;
+  const article = await getArticle(param);
+  if (!article) return { title: "Article not found" };
+  return {
+    title: article.title,
+    description: article.excerpt,
+    alternates: { canonical: `/articles/${article.slug}` },
+    openGraph: {
+      type: "article",
+      siteName: "Vercel Daily",
+      title: article.title,
+      description: article.excerpt,
+      images: [article.image],
+      publishedTime: article.publishedAt,
+      authors: [article.author.name],
+    },
+  };
+}
 
 type Props = { params: Promise<{ param: string }> };
 
