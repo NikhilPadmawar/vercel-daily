@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { formatDate, prettyCategory } from "@/lib/format";
 import { ContentBlocks } from "@/components/content-blocks";
 import { ArticleBody } from "@/components/article-body";
+import { TrendingArticles } from "@/components/trending-articles";
 
 export async function generateStaticParams() {
   const slugs = await getArticleSlugs();
@@ -71,6 +72,7 @@ async function ArticleView({ params }: Props) {
   if (!article) notFound();
 
   return (
+    <>
     <article className="mx-auto max-w-3xl px-4 py-10">
       <p className="text-sm font-medium uppercase tracking-wide text-gray-500">{prettyCategory(article.category)}</p>
       <h1 className="mt-2 text-4xl font-bold tracking-tight">{article.title}</h1>
@@ -84,5 +86,11 @@ async function ArticleView({ params }: Props) {
         <ArticleBody article={article} />
     </Suspense>
     </article>
+    <div className="mx-auto max-w-6xl px-4 pb-16">
+      <Suspense fallback={<div className="mt-16 h-48 animate-pulse bg-gray-100" />}>
+        <TrendingArticles excludeId={article.id} />
+      </Suspense>
+    </div>
+    </>
   );
 }
