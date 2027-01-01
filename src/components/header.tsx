@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { SubscriptionControl } from "./subscription-control";
 
 export function Header() {
   return (
@@ -8,6 +10,7 @@ export function Header() {
         <nav className="flex items-center gap-6 text-sm">
           <Link href="/">Home</Link>
           <Link href="/search">Search</Link>
+          <Suspense fallback={<div className="h-8 w-24 animate-pulse rounded bg-gray-200" />}><SubscriptionControl /></Suspense>
         </nav>
       </div>
     </header>
