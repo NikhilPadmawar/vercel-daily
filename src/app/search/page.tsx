@@ -16,6 +16,14 @@ export default function SearchPage({ searchParams }: Props) {
   );
 }
 
+function ResultsSkeleton() {
+  return (
+    <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      {Array.from({ length: 6 }).map((_, i) => <div key={i} className="aspect-video animate-pulse rounded-lg bg-gray-200" />)}
+    </div>
+  );
+}
+
 async function SearchContent({ searchParams }: Props) {
   const sp = await searchParams;
   const categories = await getCategories();
@@ -28,7 +36,9 @@ async function SearchContent({ searchParams }: Props) {
   return (
   <>
     <SearchForm categories={categories} />
-    <Results q={q} category={category} />
+    <Suspense key={`${q ?? ""}|${category ?? ""}`} fallback={<ResultsSkeleton />}>
+      <Results q={q} category={category} />
+    </Suspense>
   </>
 );
 }
