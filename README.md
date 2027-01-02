@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vercel Daily
 
-## Getting Started
+A news site built with Next.js 16 for the Vercel Partner Certification. It uses Cache Components, Suspense streaming, Server Actions and a cookie-based paywall.
 
-First, run the development server:
+## Features
+
+- Homepage with a breaking-news banner, hero and 6 featured articles
+- Article pages with a free teaser and full content for subscribers
+- Search by text and category, driven by the URL
+- Subscribe / unsubscribe from the header
+- Responsive layout, loading skeletons, not-found and error pages
+
+## Routes
+
+| Route | What it does |
+| --- | --- |
+| `/` | Breaking news, hero, featured articles |
+| `/articles/[param]` | Article by slug or id, paywalled body, trending |
+| `/search` | Search with category filter |
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # then add your bypass token
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Name | Purpose |
+| --- | --- |
+| `NEWS_API_URL` | Base URL of the news API |
+| `NEWS_API_BYPASS_TOKEN` | Sent as `x-vercel-protection-bypass`; server only, never commit it |
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test           # unit tests (Vitest)
+npm run test:e2e   # paywall end-to-end test (Playwright)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Cached:** shared data (featured, categories, article content) uses `'use cache'` with `cacheLife` and `cacheTag`, so the page shell is static.
+- **Dynamic:** anything that reads `cookies()`, `params` or `searchParams` sits inside Suspense, so it streams in without blocking the shell.
+- **Paywall:** enforced in the server component that renders the article body. Full content is never sent to a client component for non-subscribers.
+- **`server-only`:** the API helper imports it so the bypass token cannot leak into client bundles.
+- **Subscription:** an httpOnly cookie holds the token; Server Actions create and clear it.
+- **Search:** the URL is the source of truth, with a debounced `router.replace`.
 
-## Deploy on Vercel
+## Tech stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16, React, TypeScript, Tailwind CSS, Vitest, Playwright.
