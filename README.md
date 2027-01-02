@@ -2,6 +2,8 @@
 
 A news site built with Next.js 16 for the Vercel Partner Certification. It uses Cache Components, Suspense streaming, Server Actions and a cookie-based paywall.
 
+**Live:** https://vercel-daily-beta.vercel.app/
+
 ## Features
 
 - Homepage with a breaking-news banner, hero and 6 featured articles
