@@ -55,3 +55,10 @@ export async function searchArticles(opts: { q?: string; category?: string; limi
   const { data } = await apiFetch<Article[]>(`/articles?${p}`, { cache: "no-store" });
   return data;
 }
+
+export async function getRecentArticles(limit = 6) {
+  "use cache";
+  cacheLife("hours");
+  const { data } = await apiFetch<Article[]>(`/articles?limit=${limit}`);
+  return data;
+}
