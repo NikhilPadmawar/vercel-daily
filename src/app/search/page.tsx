@@ -2,8 +2,20 @@ import { Suspense } from "react";
 import { getCategories, getRecentArticles, searchArticles } from "@/lib/data";
 import { ArticleCard } from "@/components/article-card";
 import { SearchForm } from "@/components/search-form";
+import { Metadata } from "next";
 
 type Props = { searchParams: Promise<{ q?: string | string[]; category?: string | string[] }> };
+
+export const metadata: Metadata = {
+  title: "Search",
+  description: "Search Vercel Daily articles by keyword and category.",
+  openGraph: {
+    type: "website",
+    siteName: "Vercel Daily",
+    title: "Search | Vercel Daily",
+    description: "Search Vercel Daily articles by keyword and category.",
+  },
+};
 
 export default function SearchPage({ searchParams }: Props) {
   return (
