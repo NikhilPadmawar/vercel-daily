@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { getCategories, getRecentArticles, searchArticles } from "@/lib/data";
 import { ArticleCard } from "@/components/article-card";
+import { SearchForm } from "@/components/search-form";
 
 type Props = { searchParams: Promise<{ q?: string | string[]; category?: string | string[] }> };
 
@@ -24,7 +25,12 @@ async function SearchContent({ searchParams }: Props) {
   const category = typeof sp.category === "string" && categories.some((c) => c.slug === sp.category)
     ? sp.category : undefined;
 
-  return <Results q={q} category={category} />;
+  return (
+  <>
+    <SearchForm categories={categories} />
+    <Results q={q} category={category} />
+  </>
+);
 }
 
 async function Results({ q, category }: { q?: string; category?: string }) {
